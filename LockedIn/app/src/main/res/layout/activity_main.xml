@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="24dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            style="@style/SectionLabel"
+            android:layout_gravity="center_horizontal"
+            android:text="🔒  LOCKED IN" />
+
+        <!-- Veľké počítadlo -->
+        <TextView
+            android:id="@+id/tv_days"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="0"
+            android:textColor="@color/text"
+            android:textSize="112sp" />
+
+        <TextView
+            android:id="@+id/tv_days_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="dní bez alkoholu"
+            android:textColor="@color/accent"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_since"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+
+        <!-- Locked in -->
+        <Button
+            android:id="@+id/btn_lock"
+            style="@style/PrimaryButton"
+            android:layout_marginTop="28dp"
+            android:text="🔒  Som dnes locked in" />
+
+        <TextView
+            android:id="@+id/tv_locked_count"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tv_warning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_warning"
+            android:padding="14dp"
+            android:text="⚠️ Notifikácie sú vypnuté – ranná motivácia ani večerný journal neprídu. Ťukni sem a zapni ich."
+            android:textColor="@color/text"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <!-- Dnešná myšlienka -->
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginTop="20dp">
+
+            <TextView
+                style="@style/SectionLabel"
+                android:text="DNEŠNÁ MYŠLIENKA" />
+
+            <TextView
+                android:id="@+id/tv_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/text"
+                android:textSize="17sp" />
+        </LinearLayout>
+
+        <!-- Zápisy -->
+        <TextView
+            style="@style/SectionLabel"
+            android:layout_marginTop="28dp"
+            android:text="ZAPÍSAŤ" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_journal"
+                style="@style/TypeButton"
+                android:background="@drawable/bg_journal"
+                android:text="📓\nJournal" />
+
+            <Button
+                android:id="@+id/btn_urge"
+                style="@style/TypeButton"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:background="@drawable/bg_urge"
+                android:text="🌊\nUrge" />
+
+            <Button
+                android:id="@+id/btn_hard"
+                style="@style/TypeButton"
+                android:background="@drawable/bg_hard"
+                android:text="⛈️\nŤažký moment" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_history"
+            style="@style/SecondaryButton"
+            android:layout_marginTop="12dp"
+            android:text="História zápisov" />
+
+        <!-- Nastavenia -->
+        <TextView
+            style="@style/SectionLabel"
+            android:layout_marginTop="28dp"
+            android:text="NASTAVENIA" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginTop="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <LinearLayout
+                android:id="@+id/row_morning"
+                style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="☀️  Ranná notifikácia" />
+                <TextView android:id="@+id/tv_morning_time" style="@style/RowValue" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_evening"
+                style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="🌙  Večerný journal" />
+                <TextView android:id="@+id/tv_evening_time" style="@style/RowValue" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_start"
+                style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="📅  Bez alkoholu od" />
+                <TextView android:id="@+id/tv_start" style="@style/RowValue" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_test"
+                style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="🔔  Vyskúšať rannú notifikáciu" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_relapse"
+                style="@style/Row">
+                <TextView
+                    style="@style/RowLabel"
+                    android:text="↺  Mal som relaps – začať odznova"
+                    android:textColor="@color/hard" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:text="Jeden deň naraz."
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

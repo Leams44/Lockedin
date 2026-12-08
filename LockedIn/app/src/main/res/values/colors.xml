@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0E1014</color>
+    <color name="card">#181B22</color>
+    <color name="card_stroke">#262A33</color>
+    <color name="text">#F2F4F8</color>
+    <color name="muted">#8D96A6</color>
+    <color name="accent">#4ADE80</color>
+    <color name="on_accent">#06210F</color>
+    <color name="urge">#F5B544</color>
+    <color name="hard">#F87171</color>
+    <color name="journal">#60A5FA</color>
+    <color name="journal_bg">#16253A</color>
+    <color name="urge_bg">#332712</color>
+    <color name="hard_bg">#351A1C</color>
+    <color name="icon_bg">#0E1014</color>
+</resources>
