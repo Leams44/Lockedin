@@ -7,6 +7,16 @@ android {
     namespace = "sk.kristian.lockedin"
     compileSdk = 35
 
+    // Pevný podpisový kľúč – vďaka nemu ide každá nová verzia nainštalovať ako update (dáta ostanú)
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     defaultConfig {
         applicationId = "sk.kristian.lockedin"
         minSdk = 26
