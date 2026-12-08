@@ -2,8 +2,8 @@
 
 Android appka na dni bez alkoholu.
 
-- **Widget** na ploche – počet dní bez alkoholu, o polnoci sa pripočíta deň. Ťuknutím na „Ťukni: locked in“ sa zamkneš priamo z plochy.
-- **Ranná notifikácia** (predvolene 7:30) – motivačná správa + tlačidlo **🔒 Som locked in**. Notifikácia visí, kým ho neťukneš.
+- **Widget** na ploche – počet dní bez alkoholu, o polnoci sa pripočíta deň. Ťuknutím sa otvorí appka.
+- **Ranná notifikácia** (predvolene 7:30) – motivačná správa. Notifikácia visí, kým sa v appke nezamkneš – tlačidlo **🔒 Som locked in** treba **podržať 2 sekundy**.
 - **Večerná pripomienka** (predvolene 21:00) – journal, urge alebo ťažký moment.
 - **Zápisy** – journal, urges (sila 1–10 + spúšťač) a ťažké momenty. História s možnosťou mazania.
 - **Relaps** – „začať odznova“ vynuluje počítadlo, rekord ostane uložený.
@@ -59,4 +59,4 @@ Appka sa nainštaluje a spustí.
 | `HistoryActivity.kt` | história zápisov |
 | `res/layout/*.xml` | vzhľad obrazoviek |
 
-Jeden deň naraz. 💪
+Step by step – day by day. 💪

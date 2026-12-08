@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Spracuje budíky (polnoc / ráno / večer) a ťuknutie na "locked in". */
+/** Spracuje budíky (polnoc / ráno / večer). */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -24,7 +24,6 @@ class AlarmReceiver : BroadcastReceiver() {
                 Notifs.showEvening(context)
                 Scheduler.scheduleAll(context)
             }
-            Scheduler.ACTION_LOCK_IN -> Actions.lockIn(context)
         }
     }
 }

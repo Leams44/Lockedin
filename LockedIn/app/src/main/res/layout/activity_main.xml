@@ -56,7 +56,9 @@
             android:id="@+id/btn_lock"
             style="@style/PrimaryButton"
             android:layout_marginTop="28dp"
-            android:text="🔒  Som dnes locked in" />
+            android:background="@drawable/bg_hold"
+            android:text="🔒  Podrž 2 s · Som locked in"
+            android:textColor="@color/text" />
 
         <TextView
             android:id="@+id/tv_locked_count"
@@ -199,7 +201,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:gravity="center"
-            android:text="Jeden deň naraz."
+            android:text="Step by step – day by day."
             android:textColor="@color/muted"
             android:textSize="13sp" />
     </LinearLayout>

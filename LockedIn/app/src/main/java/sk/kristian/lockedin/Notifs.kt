@@ -69,13 +69,13 @@ object Notifs {
         if (Store.isLockedIn(c)) {
             b.setAutoCancel(true)
         } else {
-            // Ostane visieť, kým neťukneš "Som locked in"
+            // Ostane visieť, kým sa v appke nepodržíš "locked in"
             b.setOngoing(true)
             b.addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(c, R.drawable.ic_lock),
-                    "🔒 Som locked in",
-                    Scheduler.lockInPendingIntent(c, 11)
+                    "🔒 Locked in → podrž v appke",
+                    openApp(c)
                 ).build()
             )
         }

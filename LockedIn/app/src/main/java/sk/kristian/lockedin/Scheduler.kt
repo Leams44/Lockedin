@@ -14,7 +14,6 @@ object Scheduler {
     const val ACTION_MIDNIGHT = "sk.kristian.lockedin.MIDNIGHT"
     const val ACTION_MORNING = "sk.kristian.lockedin.MORNING"
     const val ACTION_EVENING = "sk.kristian.lockedin.EVENING"
-    const val ACTION_LOCK_IN = "sk.kristian.lockedin.LOCK_IN"
 
     fun scheduleAll(c: Context) {
         // 5 sekúnd po polnoci, aby bol dátum už určite nový
@@ -46,13 +45,6 @@ object Scheduler {
         }
     }
 
-    /** PendingIntent pre tlačidlo "locked in" (notifikácia aj widget). */
-    fun lockInPendingIntent(c: Context, requestCode: Int): PendingIntent =
-        PendingIntent.getBroadcast(
-            c, requestCode,
-            Intent(c, AlarmReceiver::class.java).setAction(ACTION_LOCK_IN),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
 }
 
 object Actions {

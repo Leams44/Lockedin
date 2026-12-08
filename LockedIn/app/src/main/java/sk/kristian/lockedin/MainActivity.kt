@@ -1,16 +1,25 @@
 package sk.kristian.lockedin
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
+import android.view.animation.LinearInterpolator
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -21,6 +30,71 @@ class MainActivity : Activity() {
 
     private val dateFmt = DateTimeFormatter.ofPattern("d. M. yyyy")
 
+    // ---------- Podrž 2 sekundy = locked in ----------
+    private val holdMs = 2000L
+    private var holdAnimator: ValueAnimator? = null
+    private lateinit var holdFill: Drawable
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupHoldButton() {
+        val btn = findViewById<Button>(R.id.btn_lock)
+        val layers = btn.background.mutate() as LayerDrawable
+        holdFill = layers.findDrawableByLayerId(R.id.hold_progress)
+        holdFill.level = 0
+
+        btn.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    // Nech ScrollView "neukradne" prst, kým držíš
+                    v.parent.requestDisallowInterceptTouchEvent(true)
+                    v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    startHold(v)
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.parent.requestDisallowInterceptTouchEvent(false)
+                    if (holdAnimator?.isRunning == true) {
+                        holdAnimator?.cancel()
+                        holdFill.level = 0
+                        if (event.actionMasked == MotionEvent.ACTION_UP) {
+                            v.performClick()
+                            Toast.makeText(this, "Drž prst 2 sekundy 🔒", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
+    private fun startHold(v: View) {
+        holdAnimator?.cancel()
+        holdAnimator = ValueAnimator.ofInt(0, 10000).apply {
+            duration = holdMs
+            interpolator = LinearInterpolator()
+            addUpdateListener { holdFill.level = it.animatedValue as Int }
+            addListener(object : AnimatorListenerAdapter() {
+                private var cancelled = false
+                override fun onAnimationCancel(animation: Animator) {
+                    cancelled = true
+                }
+                override fun onAnimationEnd(animation: Animator) {
+                    if (cancelled) return
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    Actions.lockIn(this@MainActivity)
+                    refresh()
+                }
+            })
+            start()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        holdAnimator?.cancel()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -29,10 +103,7 @@ class MainActivity : Activity() {
         Scheduler.scheduleAll(this)
         askNotificationPermission()
 
-        findViewById<Button>(R.id.btn_lock).setOnClickListener {
-            Actions.lockIn(this)
-            refresh()
-        }
+        setupHoldButton()
         findViewById<Button>(R.id.btn_journal).setOnClickListener { openEntry(Entry.JOURNAL) }
         findViewById<Button>(R.id.btn_urge).setOnClickListener { openEntry(Entry.URGE) }
         findViewById<Button>(R.id.btn_hard).setOnClickListener { openEntry(Entry.HARD) }
@@ -75,8 +146,9 @@ class MainActivity : Activity() {
         val locked = Store.isLockedIn(this)
         val btn = findViewById<Button>(R.id.btn_lock)
         btn.isEnabled = !locked
-        btn.alpha = if (locked) 0.55f else 1f
-        btn.text = if (locked) "✓  Dnes si locked in" else "🔒  Som dnes locked in"
+        btn.alpha = if (locked) 0.7f else 1f
+        btn.text = if (locked) "✓  Dnes si locked in" else "🔒  Podrž 2 s · Som locked in"
+        if (holdAnimator?.isRunning != true) holdFill.level = if (locked) 10000 else 0
         findViewById<TextView>(R.id.tv_locked_count).text =
             "Locked in spolu: ${Store.lockedCount(this)}×"
 
