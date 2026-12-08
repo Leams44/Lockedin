@@ -187,6 +187,22 @@
             <View style="@style/Divider" />
 
             <LinearLayout
+                android:id="@+id/row_export"
+                style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="💾  Uložiť zálohu (napr. na Drive)" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_import"
+                style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="📥  Obnoviť zo zálohy" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
                 android:id="@+id/row_relapse"
                 style="@style/Row">
                 <TextView

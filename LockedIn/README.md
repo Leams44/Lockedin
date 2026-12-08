@@ -6,6 +6,7 @@ Android appka na dni bez alkoholu.
 - **Ranná notifikácia** (predvolene 7:30) – motivačná správa. Notifikácia visí, kým sa v appke nezamkneš – tlačidlo **🔒 Som locked in** treba **podržať 2 sekundy**.
 - **Večerná pripomienka** (predvolene 21:00) – journal, urge alebo ťažký moment.
 - **Zápisy** – journal, urges (sila 1–10 + spúšťač) a ťažké momenty. História s možnosťou mazania.
+- **Záloha** – „Uložiť zálohu“ vytvorí jeden súbor (napr. na Google Drive). Na novom telefóne ho načítaš cez „Obnoviť zo zálohy“ a máš späť počítadlo, rekord, locked-in dni aj zápisy.
 - **Relaps** – „začať odznova“ vynuluje počítadlo, rekord ostane uložený.
 
 Všetky dáta sú len v telefóne (nič sa nikam neposiela).

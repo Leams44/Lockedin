@@ -108,18 +108,7 @@ object Store {
         val f = entriesFile(c)
         if (!f.exists()) return emptyList()
         return try {
-            val arr = JSONArray(f.readText())
-            (0 until arr.length()).map { i ->
-                val o = arr.getJSONObject(i)
-                Entry(
-                    id = o.getLong("id"),
-                    timestamp = o.getLong("ts"),
-                    type = o.optString("type", Entry.JOURNAL),
-                    text = o.optString("text", ""),
-                    intensity = o.optInt("intensity", 0),
-                    trigger = o.optString("trigger", "")
-                )
-            }.sortedByDescending { it.timestamp }
+            entriesFromJson(JSONArray(f.readText()))
         } catch (e: Exception) {
             // Poškodený súbor nemažeme – odložíme kópiu, aby sa nič nestratilo.
             f.copyTo(File(c.filesDir, "entries_backup_${System.currentTimeMillis()}.json"), overwrite = true)
@@ -127,7 +116,20 @@ object Store {
         }
     }
 
-    private fun saveEntries(c: Context, list: List<Entry>) {
+    private fun entriesFromJson(arr: JSONArray): List<Entry> =
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            Entry(
+                id = o.getLong("id"),
+                timestamp = o.getLong("ts"),
+                type = o.optString("type", Entry.JOURNAL),
+                text = o.optString("text", ""),
+                intensity = o.optInt("intensity", 0),
+                trigger = o.optString("trigger", "")
+            )
+        }.sortedByDescending { it.timestamp }
+
+    private fun entriesToJson(list: List<Entry>): JSONArray {
         val arr = JSONArray()
         list.forEach { e ->
             arr.put(
@@ -140,7 +142,56 @@ object Store {
                     .put("trigger", e.trigger)
             )
         }
-        entriesFile(c).writeText(arr.toString())
+        return arr
+    }
+
+    private fun saveEntries(c: Context, list: List<Entry>) {
+        entriesFile(c).writeText(entriesToJson(list).toString())
+    }
+
+    // ---------- Záloha (export / import) ----------
+
+    /** Celý stav appky ako jeden JSON – dá sa uložiť na Drive a načítať na novom telefóne. */
+    fun exportJson(c: Context): String {
+        val p = prefs(c)
+        return JSONObject()
+            .put("app", "LockedIn")
+            .put("backupVersion", 1)
+            .put("exportedAt", System.currentTimeMillis())
+            .put("start", startDate(c).toString())
+            .put("best", p.getLong(KEY_BEST, 0L))
+            .put("resets", resets(c))
+            .put("locked", JSONArray(lockedSet(c).sorted()))
+            .put("morning_h", morningHour(c))
+            .put("morning_m", morningMinute(c))
+            .put("evening_h", eveningHour(c))
+            .put("evening_m", eveningMinute(c))
+            .put("entries", entriesToJson(loadEntries(c)))
+            .toString(2)
+    }
+
+    /** Prepíše aktuálne dáta zálohou. Pri neplatnom súbore vyhodí výnimku a nič nezmení. */
+    fun importJson(c: Context, text: String): Int {
+        val o = JSONObject(text)
+        require(o.optString("app") == "LockedIn") { "Nie je to záloha z Locked In" }
+        val start = LocalDate.parse(o.getString("start"))
+        val lockedArr = o.optJSONArray("locked") ?: JSONArray()
+        val locked = HashSet<String>()
+        for (i in 0 until lockedArr.length()) locked.add(lockedArr.getString(i))
+        val entries = entriesFromJson(o.optJSONArray("entries") ?: JSONArray())
+
+        prefs(c).edit()
+            .putLong(KEY_START, start.toEpochDay())
+            .putLong(KEY_BEST, o.optLong("best", 0L))
+            .putInt(KEY_RESETS, o.optInt("resets", 0))
+            .putStringSet(KEY_LOCKED, locked)
+            .putInt("morning_h", o.optInt("morning_h", 7))
+            .putInt("morning_m", o.optInt("morning_m", 30))
+            .putInt("evening_h", o.optInt("evening_h", 21))
+            .putInt("evening_m", o.optInt("evening_m", 0))
+            .apply()
+        saveEntries(c, entries)
+        return entries.size
     }
 
     fun addEntry(c: Context, type: String, text: String, intensity: Int, trigger: String) {

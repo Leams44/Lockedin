@@ -114,6 +114,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.row_evening).setOnClickListener { pickTime(morning = false) }
         findViewById<View>(R.id.row_start).setOnClickListener { pickStartDate() }
         findViewById<View>(R.id.row_relapse).setOnClickListener { confirmRelapse() }
+        findViewById<View>(R.id.row_export).setOnClickListener { startExport() }
+        findViewById<View>(R.id.row_import).setOnClickListener { startImport() }
         findViewById<View>(R.id.row_test).setOnClickListener {
             Notifs.showMorning(this)
             if (!Notifs.canPost(this)) {
@@ -132,6 +134,75 @@ class MainActivity : Activity() {
         super.onResume()
         refresh()
         CounterWidget.updateAll(this)
+    }
+
+    // ---------- Záloha: uložiť / obnoviť (napr. pri novom telefóne) ----------
+
+    private val reqExport = 41
+    private val reqImport = 42
+
+    private fun startExport() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json")
+            .putExtra(Intent.EXTRA_TITLE, "LockedIn-zaloha-${LocalDate.now()}.json")
+        startActivityForResult(intent, reqExport)
+    }
+
+    private fun startImport() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+        startActivityForResult(intent, reqImport)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+
+        when (requestCode) {
+            reqExport -> try {
+                contentResolver.openOutputStream(uri, "w")?.use {
+                    it.write(Store.exportJson(this).toByteArray(Charsets.UTF_8))
+                }
+                Toast.makeText(this, "Záloha uložená ✅", Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, "Zálohu sa nepodarilo uložiť: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+
+            reqImport -> {
+                val text = try {
+                    contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                } catch (e: Exception) {
+                    null
+                }
+                if (text == null) {
+                    Toast.makeText(this, "Súbor sa nepodarilo otvoriť.", Toast.LENGTH_LONG).show()
+                    return
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("Obnoviť zo zálohy?")
+                    .setMessage("Aktuálne dáta v tomto telefóne (počítadlo, locked-in dni aj zápisy) sa nahradia dátami zo zálohy.")
+                    .setPositiveButton("Obnoviť") { _, _ -> restore(text) }
+                    .setNegativeButton("Zrušiť", null)
+                    .show()
+            }
+        }
+    }
+
+    private fun restore(text: String) {
+        try {
+            val count = Store.importJson(this, text)
+            Scheduler.scheduleAll(this)
+            CounterWidget.updateAll(this)
+            refresh()
+            val d = Store.days(this)
+            Toast.makeText(this, "Obnovené ✅ $d ${Messages.dayWord(d)}, $count zápisov", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Tento súbor nie je platná záloha z Locked In.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun refresh() {
